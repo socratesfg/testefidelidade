@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detector de Fidelidade — Teste Comportamental</title>
+  <style>
+    :root {
+      --bg-dark: #0f1016;
+      --bg-card: #181a24;
+      --bg-elevated: #222534;
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --accent: #ec4899;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.08);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1d1b38 0%, var(--bg-dark) 65%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header / Badge */
+    .top-badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: var(--text-main);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #2b2f42;
+    }
+
+    /* Progress Bar */
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Question & Interactive Elements */
+    .question-title {
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    /* Mock Notification Box */
+    .chat-mock {
+      background: #12141c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .chat-mock-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .chat-mock-msg {
+      font-size: 0.95rem;
+      color: #f9fafb;
+      font-style: italic;
+    }
+
+    /* Option Buttons */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 14px 16px;
+      border-radius: 13px;
+      font-size: 0.96rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: rgba(139, 92, 246, 0.14);
+      transform: translateX(3px);
+    }
+
+    /* Interactive Slider Step */
+    .slider-box {
+      background: var(--bg-elevated);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .slider-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .slider-label-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 16px;
+      min-height: 24px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 8px;
+    }
+
+    .slider-extremes {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Scanner / Loading Screen */
+    .scanner-box {
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      border: 4px solid rgba(139, 92, 246, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .scanner-status {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 6px;
+    }
+
+    .scanner-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Result / Laudo Card */
+    .laudo-header {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .laudo-icon {
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .laudo-user {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .laudo-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .laudo-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .laudo-body {
+      background: var(--bg-elevated);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      line-height: 1.55;
+      font-size: 0.96rem;
+      color: #e5e7eb;
+    }
+
+    .laudo-alert {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      font-size: 0.88rem;
+      color: #fcd34d;
+    }
+
+    /* Ranking Section */
+    .ranking-card {
+      margin-top: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .ranking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .ranking-header h2 {
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .ranking-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      gap: 10px;
+    }
+
+    .ranking-item.highlight {
+      border-color: rgba(139, 92, 246, 0.6);
+      background: rgba(139, 92, 246, 0.12);
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .rank-pos {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .rank-info {
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-insta {
+      font-size: 0.82rem;
+      color: #a78bfa;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .rank-insta:hover {
+      text-decoration: underline;
+    }
+
+    .rank-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Custom Centered Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- TELA 1: ENTRADA -->
+    <section id="screen-start" class="card">
+      <span class="top-badge">Scanner Comportamental</span>
+      <h1>Você é fiel mesmo ou só falta oportunidade?</h1>
+      <p class="subtitle">
+        Responda rápido às situações abaixo sem pensar demais. No final, sai o seu <strong>Resultado</strong> e seu nome entra no ranking da galera.
+      </p>
+
+      <div class="form-group">
+        <label for="input-name">Seu Primeiro Nome</label>
+        <input type="text" id="input-name" placeholder="Ex: Lucas" maxlength="20" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label for="input-insta">Seu @ do Instagram</label>
+        <input type="text" id="input-insta" placeholder="Ex: @lucas.silva" maxlength="32" autocomplete="off" />
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">Iniciar Análise</button>
+    </section>
+
+    <!-- TELA 2: PERGUNTAS INTERATIVAS -->
+    <section id="screen-quiz" class="card hidden">
+      <div class="progress-header">
+        <span id="player-label">Analisando...</span>
+        <span id="step-counter">1 de 7</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div id="question-container"></div>
+    </section>
+
+    <!-- TELA 3: PROCESSANDO LAUDO -->
+    <section id="screen-loading" class="card hidden">
+      <div class="scanner-box">
+        <div class="spinner"></div>
+        <div id="scanner-status" class="scanner-status">Cruzando suas respostas...</div>
+        <div class="scanner-sub">Gerando laudo comportamental sem filtro</div>
+      </div>
+    </section>
+
+    <!-- TELA 4: LAUDO FINAL + RANKING -->
+    <section id="screen-result" class="hidden">
+      <div class="card">
+        <div class="laudo-header">
+          <span id="laudo-icon" class="laudo-icon">🛡️</span>
+          <div id="laudo-user" class="laudo-user">Laudo de @usuario</div>
+          <h2 id="laudo-title" class="laudo-title">Selo Blindado(a)</h2>
+          <span id="laudo-tag" class="laudo-tag">Veredito Oficial</span>
+        </div>
+
+        <div class="laudo-body">
+          <p id="laudo-desc"></p>
+          <div id="laudo-alert" class="laudo-alert"></div>
+        </div>
+
+        <button class="btn btn-primary" onclick="copyResult()">Copiar Meu Laudo para Mandar no Grupo</button>
+        <button class="btn btn-secondary" onclick="restartQuiz()">Fazer Novamente com Outra Pessoa</button>
+      </div>
+
+      <!-- RANKING GERAL -->
+      <div class="ranking-card">
+        <div class="ranking-header">
+          <h2>Ranking Geral do Teste</h2>
+          <span id="ranking-count" class="ranking-count">0 participantes</span>
+        </div>
+        <div id="ranking-list" class="ranking-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL CENTRALIZADO DE AVISO -->
+  <div id="custom-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div id="modal-icon" class="modal-icon">⚠️</div>
+      <div id="modal-title" class="modal-title">Atenção</div>
+      <div id="modal-text" class="modal-text">Preencha os campos corretamente.</div>
+      <button class="btn btn-primary" onclick="closeModal()">Entendi</button>
+    </div>
+  </div>
+
+  <script>
+    // Estado do usuário atual
+    let currentUser = {
+      name: '',
+      insta: '',
+      hiddenScore: 0,
+      currentStep: 0
+    };
+
+    // Perguntas interativas (tipos: 'choice', 'chat', 'slider')
+    const questions = [
+      {
+        type: 'chat',
+        title: '{name}, seu celular vibra às 01:40 da manhã com essa mensagem:',
+        sender: 'Direct • Agora',
+        message: '"Tava aqui lembrando daquela vez que a gente saiu... sumiu por quê?"',
+        options: [
+          { text: 'Bloqueio ou apago a conversa na hora sem nem responder.', weight: 20 },
+          { text: 'Visualizo, dou risada sozinho(a), mas deixo no vácuo.', weight: 10 },
+          { text: 'Respondo "oi, tudo bem?" só por educação e curiosidade.', weight: 0 }
+        ]
+      },
+      {
+        type: 'choice',
+        title: 'Você foi para uma festa sem seu par e alguém muito atraente pede seu Instagram.',
+        options: [
+          { text: 'Falo na hora que sou comprometido(a) e não passo.', weight: 20 },
+          { text: 'Passo o @, mas já posto uma foto de casal nos stories logo depois.', weight: 10 },
+          { text: 'Passo normal. Seguir no Instagram não é traição.', weight: 0 }
+        ]
+      },
+      {
+        type: 'slider',
+        title: '{name}, arraste a barra: qual seu nível de instinto quando alguém elogia muito sua aparência?',
+        levels: [
+          { max: 25, emoji: '😐', label: 'Agradeço seco e mudo de assunto', weight: 20 },
+          { max: 55, emoji: '😊', label: 'Fico feliz e dou um sorriso simpático', weight: 15 },
+          { max: 80, emoji: '😏', label: 'Gosto de sentir que ainda tenho moral', weight: 8 },
+          { max: 100, emoji: '🔥', label: 'Já devolvo o elogio no mesmo ritmo', weight: 0 }
+        ]
+      },
+      {
+        type: 'choice',
+        title: 'Seu celular fica desbloqueado na mesa enquanto você vai tomar banho.',
+        options: [
+          { text: 'Paz absoluta. Pode olhar até a galeria e o arquivo morto.', weight: 20 },
+          { text: 'Tranquilo(a), mas não gosto que ninguém mexa nas minhas coisas.', weight: 12 },
+          { text: 'Saio correndo de toalha só para bloquear a tela por garantia.', weight: 0 }
+        ]
+      },
+      {
+        type: 'chat',
+        title: 'No meio de uma fase chata e cheia de brigas no namoro, aparece uma notificação:',
+        sender: 'Colega de trabalho / faculdade',
+        message: '"Você merece alguém que te valorize de verdade... bora tomar um café?"',
+        options: [
+          { text: 'Corto o clima na hora. Problema de casal se resolve no casal.', weight: 20 },
+          { text: 'Desabafo um pouco sobre estar estressado(a), mas recuso o convite.', weight: 8 },
+          { text: 'Aceito o café só para conversar e distrair a cabeça.', weight: 0 }
+        ]
+      },
+      {
+        type: 'choice',
+        title: 'Viagem sozinho(a) para outra cidade onde ninguém conhece você ou seu par.',
+        options: [
+          { text: 'Minha consciência viaja comigo. Zero chance de fazer besteira.', weight: 20 },
+          { text: 'Observo o movimento, acho bonito(a), mas fico 100% na minha.', weight: 12 },
+          { text: 'A frase "o que acontece na viagem fica na viagem" passa na mente.', weight: 0 }
+        ]
+      },
+      {
+        type: 'choice',
+        title: 'Para fechar, {name}: qual frase define melhor sua postura?',
+        options: [
+          { text: 'Se não for para ser leal e transparente, eu nem entro em algo sério.', weight: 20 },
+          { text: 'Sou fiel, mas gosto de um biscoito para massagear o ego.', weight: 10 },
+          { text: 'Fidelidade depende muito do contexto, da fase e da tentação.', weight: 0 }
+        ]
+      }
+    ];
+
+    // Perfis de Laudo (ordenados do maior nível oculto para o menor)
+    const profiles = [
+      {
+        minScore: 115,
+        title: 'Selo Blindado(a)',
+        tag: 'Fidelidade Nível Máximo',
+        icon: '🛡️',
+        color: '#10b981',
+        bgTag: 'rgba(16, 185, 129, 0.18)',
+        desc: '{name}, você passa no teste da tela desbloqueada sem suar frio. Quando assume um compromisso, fecha a porta para contatinhos e não dá brecha nem por vaidade.',
+        alert: 'Diagnóstico: Pode entregar a senha do banco e do celular sem medo.'
+      },
+      {
+        minScore: 80,
+        title: 'Fiel, Mas Gosta de Biscoito',
+        tag: 'Leal com Ego Alto',
+        icon: '🍪',
+        color: '#3b82f6',
+        bgTag: 'rgba(59, 130, 246, 0.18)',
+        desc: '{name}, você não chega a cruzar a linha da traição, mas adora saber que ainda chama atenção. Às vezes deixa um assunto render dois minutos a mais só para massagear o ego.',
+        alert: 'Diagnóstico: Não trai, mas precisa parar de testar o próprio limite.'
+      },
+      {
+        minScore: 45,
+        title: 'Zona de Risco',
+        tag: 'Fidelidade Condicional',
+        icon: '⚠️',
+        color: '#f59e0b',
+        bgTag: 'rgba(245, 158, 11, 0.18)',
+        desc: '{name}, enquanto o relacionamento está perfeito, você segue firme. Mas basta uma briga feia, tédio ou uma viagem longe de casa para sua mente começar a negociar desculpas.',
+        alert: 'Diagnóstico: Requer monitoramento constante e zero álcool em festa sozinho(a).'
+      },
+      {
+        minScore: 0,
+        title: 'Perigo Ambulante',
+        tag: 'Risco Máximo de Caos',
+        icon: '🚨',
+        color: '#ef4444',
+        bgTag: 'rgba(239, 68, 68, 0.18)',
+        desc: '{name}, compromisso sério passa longe da sua zona de conforto. Você chama flerte de "educação" e tem facilidade impressionante para cair em tentação.',
+        alert: 'Diagnóstico: Quem entrar nessa relação precisa de coração forte e terapia em dia.'
+      }
+    ];
+
+    // Dados iniciais de exemplo no ranking para não começar vazio
+    const defaultRanking = [
+      { name: 'Mariana', insta: '@mari.costa', verdict: 'Selo Blindado(a)', color: '#10b981', bgTag: 'rgba(16, 185, 129, 0.18)', score: 132 },
+      { name: 'Gabriel', insta: '@gab.alves', verdict: 'Fiel, Mas Gosta de Biscoito', color: '#3b82f6', bgTag: 'rgba(59, 130, 246, 0.18)', score: 95 },
+      { name: 'Thiago', insta: '@thiagoo.rj', verdict: 'Zona de Risco', color: '#f59e0b', bgTag: 'rgba(245, 158, 11, 0.18)', score: 60 },
+      { name: 'Camila', insta: '@cami.ferreira', verdict: 'Perigo Ambulante', color: '#ef4444', bgTag: 'rgba(239, 68, 68, 0.18)', score: 20 }
+    ];
+
+    function showModal(title, text, icon = '⚠️') {
+      document.getElementById('modal-icon').textContent = icon;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-text').textContent = text;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    // Formata automaticamente o @ do Instagram enquanto digita
+    document.getElementById('input-insta').addEventListener('input', function (e) {
+      let val = e.target.value.replace(/\s+/g, '');
+      if (val.length > 0 && !val.startsWith('@')) {
+        val = '@' + val.replace(/^@+/, '');
+      }
+      e.target.value = val;
+    });
+
+    function startQuiz() {
+      const rawName = document.getElementById('input-name').value.trim();
+      let rawInsta = document.getElementById('input-insta').value.trim();
+
+      if (!rawName || rawName.length < 2) {
+        showModal('Faltou seu nome', 'Digite seu primeiro nome para personalizar o laudo.');
+        return;
+      }
+
+      if (!rawInsta || rawInsta === '@' || rawInsta.length < 3) {
+        showModal('Faltou o Instagram', 'Informe seu @ do Instagram para aparecer no ranking final.');
+        return;
+      }
+
+      if (!rawInsta.startsWith('@')) {
+        rawInsta = '@' + rawInsta;
+      }
+
+      // Capitaliza apenas o primeiro nome
+      const firstName = rawName.split(' ')[0];
+      const formattedName = firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase();
+
+      currentUser = {
+        name: formattedName,
+        insta: rawInsta.toLowerCase(),
+        hiddenScore: 0,
+        currentStep: 0
+      };
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.remove('hidden');
+      document.getElementById('player-label').textContent = `Analisando: ${currentUser.name}`;
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const step = currentUser.currentStep;
+      const total = questions.length;
+      const q = questions[step];
+
+      document.getElementById('step-counter').textContent = `${step + 1} de ${total}`;
+      document.getElementById('progress-fill').style.width = `${((step) / total) * 100}%`;
+
+      const container = document.getElementById('question-container');
+      const titleText = q.title.replace('{name}', currentUser.name);
+
+      if (q.type === 'choice') {
+        container.innerHTML = `
+          <div class="question-title">${titleText}</div>
+          <div class="options-list">
+            ${q.options.map((opt) => `
+              <button class="option-btn" onclick="handleAnswer(${opt.weight})">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'chat') {
+        container.innerHTML = `
+          <div class="question-title">${titleText}</div>
+          <div class="chat-mock">
+            <div class="chat-mock-header">
+              <span>${q.sender}</span>
+              <span>Agora</span>
+            </div>
+            <div class="chat-mock-msg">${q.message}</div>
+          </div>
+          <div class="options-list">
+            ${q.options.map((opt) => `
+              <button class="option-btn" onclick="handleAnswer(${opt.weight})">
+                ${opt.text}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'slider') {
+        container.innerHTML = `
+          <div class="question-title">${titleText}</div>
+          <div class="slider-box">
+            <span id="slider-emoji" class="slider-emoji">😊</span>
+            <div id="slider-label" class="slider-label-text">Fico feliz e dou um sorriso simpático</div>
+            <input type="range" id="reaction-slider" min="0" max="100" value="40" oninput="updateSliderUI(this.value)" />
+            <div class="slider-extremes">
+              <span>Zero brecha</span>
+              <span>Modo perigo</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="confirmSlider()">Confirmar Reação</button>
+        `;
+        updateSliderUI(40);
+      }
+    }
+
+    function updateSliderUI(val) {
+      const q = questions[currentUser.currentStep];
+      const level = q.levels.find(l => val <= l.max) || q.levels[q.levels.length - 1];
+      document.getElementById('slider-emoji').textContent = level.emoji;
+      document.getElementById('slider-label').textContent = level.label;
+    }
+
+    function confirmSlider() {
+      const val = parseInt(document.getElementById('reaction-slider').value, 10);
+      const q = questions[currentUser.currentStep];
+      const level = q.levels.find(l => val <= l.max) || q.levels[q.levels.length - 1];
+      handleAnswer(level.weight);
+    }
+
+    function handleAnswer(weight) {
+      currentUser.hiddenScore += weight;
+      currentUser.currentStep++;
+
+      if (currentUser.currentStep < questions.length) {
+        renderQuestion();
+      } else {
+        document.getElementById('progress-fill').style.width = '100%';
+        startAnalysisAnimation();
+      }
+    }
+
+    function startAnalysisAnimation() {
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-loading').classList.remove('hidden');
+
+      const messages = [
+        `Analisando histórico de ${currentUser.insta}...`,
+        'Verificando reações a mensagens de madrugada...',
+        'Calculando índice de resistência a tentações...',
+        'Emitindo laudo comportamental final...'
+      ];
+
+      let idx = 0;
+      const statusEl = document.getElementById('scanner-status');
+      statusEl.textContent = messages[0];
+
+      const interval = setInterval(() => {
+        idx++;
+        if (idx < messages.length) {
+          statusEl.textContent = messages[idx];
+        } else {
+          clearInterval(interval);
+          showResult();
+        }
+      }, 650);
+    }
+
+    function showResult() {
+      document.getElementById('screen-loading').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+
+      const profile = profiles.find(p => currentUser.hiddenScore >= p.minScore) || profiles[profiles.length - 1];
+
+      document.getElementById('laudo-icon').textContent = profile.icon;
+      document.getElementById('laudo-user').textContent = `Laudo Oficial • ${currentUser.name} (${currentUser.insta})`;
+
+      const titleEl = document.getElementById('laudo-title');
+      titleEl.textContent = profile.title;
+      titleEl.style.color = profile.color;
+
+      const tagEl = document.getElementById('laudo-tag');
+      tagEl.textContent = profile.tag;
+      tagEl.style.color = profile.color;
+      tagEl.style.background = profile.bgTag;
+
+      document.getElementById('laudo-desc').textContent = profile.desc.replace('{name}', currentUser.name);
+      document.getElementById('laudo-alert').textContent = profile.alert;
+
+      saveToRanking({
+        name: currentUser.name,
+        insta: currentUser.insta,
+        verdict: profile.title,
+        color: profile.color,
+        bgTag: profile.bgTag,
+        score: currentUser.hiddenScore
+      });
+
+      renderRanking();
+    }
+
+    function getRankingData() {
+      const saved = localStorage.getItem('fidelidade_ranking_v1');
+      if (!saved) {
+        localStorage.setItem('fidelidade_ranking_v1', JSON.stringify(defaultRanking));
+        return [...defaultRanking];
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveToRanking(entry) {
+      let list = getRankingData();
+      // Atualiza se o mesmo @ fizer de novo, ou adiciona novo
+      const existingIndex = list.findIndex(item => item.insta.toLowerCase() === entry.insta.toLowerCase());
+      if (existingIndex !== -1) {
+        list[existingIndex] = entry;
+      } else {
+        list.push(entry);
+      }
+
+      // Ordena do mais fiel para o menos fiel usando o score oculto
+      list.sort((a, b) => b.score - a.score);
+      localStorage.setItem('fidelidade_ranking_v1', JSON.stringify(list));
+    }
+
+    function renderRanking() {
+      const list = getRankingData();
+      const container = document.getElementById('ranking-list');
+      document.getElementById('ranking-count').textContent = `${list.length} participantes`;
+
+      container.innerHTML = list.map((item, index) => {
+        const isCurrent = item.insta.toLowerCase() === currentUser.insta.toLowerCase();
+        const cleanHandle = item.insta.replace('@', '');
+        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+
+        return `
+          <div class="ranking-item ${isCurrent ? 'highlight' : ''}">
+            <div class="rank-left">
+              <div class="rank-pos">${medal}</div>
+              <div class="rank-info">
+                <div class="rank-name">${item.name} ${isCurrent ? '(Você)' : ''}</div>
+                <a class="rank-insta" href="https://instagram.com/${cleanHandle}" target="_blank" rel="noopener noreferrer">
+                  ${item.insta}
+                </a>
+              </div>
+            </div>
+            <span class="rank-badge" style="color: ${item.color}; background: ${item.bgTag};">
+              ${item.verdict}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyResult() {
+      const verdict = document.getElementById('laudo-title').textContent;
+      const desc = document.getElementById('laudo-desc').textContent;
+      const text = `🔍 *Detector de Fidelidade*\n👤 ${currentUser.name} (${currentUser.insta})\n📋 Laudo: *${verdict}*\n\n"${desc}"`;
+
+      navigator.clipboard.writeText(text).then(() => {
+        showModal('Laudo Copiado!', 'Agora é só colar no grupo do WhatsApp e desafiar a galera.', '📋');
+      }).catch(() => {
+        showModal('Erro ao Copiar', 'Não foi possível copiar automaticamente neste navegador.');
+      });
+    }
+
+    function restartQuiz() {
+      document.getElementById('input-name').value = '';
+      document.getElementById('input-insta').value = '';
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
